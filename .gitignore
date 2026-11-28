@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+
+# Data: raw labels, receipt images and review folders stay local.
+# (Download ReceiptBench yourself; see README.)
+data/
+
+# Colab bundle (built locally, uploaded to Drive by hand)
+*.zip
+
+# Local-only reports (contain machine and run details)
+reports/*.html
+
+# Release staging folder (model card is uploaded to Hugging Face, not GitHub)
+release/
+
+# Secrets
+.env
+*.token
+token

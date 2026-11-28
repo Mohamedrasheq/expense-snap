@@ -1,0 +1,98 @@
+{
+  "receipts": 1996,
+  "missing_predictions": 0,
+  "valid_json_rate": 0.986,
+  "answers_cut_off": 28,
+  "overall_micro": {
+    "precision": 0.9056,
+    "recall": 0.9072,
+    "f1": 0.9064,
+    "accuracy": 0.8373,
+    "tp": 6800,
+    "fp": 709,
+    "fn": 696,
+    "tn": 430
+  },
+  "overall_macro_f1": 0.9062,
+  "all_core_right_rate": 0.6854,
+  "fields": {
+    "type": {
+      "precision": 0.977,
+      "recall": 0.977,
+      "f1": 0.977,
+      "accuracy": 0.9549,
+      "tp": 1950,
+      "fp": 46,
+      "fn": 46,
+      "tn": 0
+    },
+    "seller_name": {
+      "precision": 0.8217,
+      "recall": 0.823,
+      "f1": 0.8223,
+      "accuracy": 0.7077,
+      "tp": 1562,
+      "fp": 339,
+      "fn": 336,
+      "tn": 72
+    },
+    "date": {
+      "precision": 0.8966,
+      "recall": 0.8984,
+      "f1": 0.8975,
+      "accuracy": 0.819,
+      "tp": 1734,
+      "fp": 200,
+      "fn": 196,
+      "tn": 58
+    },
+    "total": {
+      "precision": 0.9261,
+      "recall": 0.9294,
+      "f1": 0.9278,
+      "accuracy": 0.8845,
+      "tp": 1554,
+      "fp": 124,
+      "fn": 118,
+      "tn": 300
+    }
+  },
+  "by_type_all_right": {
+    "boat": {
+      "receipts": 1,
+      "all_right": 0.0
+    },
+    "bus": {
+      "receipts": 45,
+      "all_right": 0.5333
+    },
+    "hotel": {
+      "receipts": 226,
+      "all_right": 0.5796
+    },
+    "metro": {
+      "receipts": 28,
+      "all_right": 0.4643
+    },
+    "other": {
+      "receipts": 995,
+      "all_right": 0.7085
+    },
+    "plane": {
+      "receipts": 392,
+      "all_right": 0.7194
+    },
+    "ship": {
+      "receipts": 27,
+      "all_right": 0.5556
+    },
+    "taxi": {
+      "receipts": 210,
+      "all_right": 0.781
+    },
+    "train": {
+      "receipts": 72,
+      "all_right": 0.4722
+    }
+  }
+}

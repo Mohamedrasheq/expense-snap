@@ -1,0 +1,73 @@
+{
+  "seed": 42,
+  "english_receipts": 10417,
+  "splits": {
+    "train": {
+      "count": 7917,
+      "type": {
+        "other": 3956,
+        "plane": 1554,
+        "hotel": 894,
+        "taxi": 829,
+        "train": 286,
+        "bus": 177,
+        "metro": 109,
+        "ship": 109,
+        "boat": 2,
+        "ferry": 1
+      },
+      "clean": 5389,
+      "sum_check_ok": 5729,
+      "flagged": 2528
+    },
+    "val": {
+      "count": 500,
+      "type": {
+        "other": 250,
+        "plane": 98,
+        "hotel": 57,
+        "taxi": 52,
+        "train": 18,
+        "bus": 11,
+        "ship": 7,
+        "metro": 7
+      },
+      "clean": 343,
+      "sum_check_ok": 367,
+      "flagged": 157
+    },
+    "test": {
+      "count": 2000,
+      "type": {
+        "other": 999,
+        "plane": 392,
+        "hotel": 226,
+        "taxi": 210,
+        "train": 72,
+        "bus": 45,
+        "metro": 28,
+        "ship": 27,
+        "boat": 1
+      },
+      "clean": 1326,
+      "sum_check_ok": 1396,
+      "flagged": 674
+    }
+  },
+  "checks": "no overlap \u00b7 no receipts lost \u00b7 duplicate groups kept together",
+  "train_clean": {
+    "count": 7425,
+    "dropped": 492,
+    "dropped_by_flag": {
+      "sum_mismatch": 472,
+      "currency_not_iso": 7,
+      "std_start_time_bad_format": 7,
+      "std_invoice_time_bad_format": 4,
+      "item_amount_not_number": 3,
+      "std_start_time_future": 1,
+      "std_invoice_time_future": 1,
+      "std_end_time_future": 1,
+      "total_not_number": 1
+    }
+  }
+}

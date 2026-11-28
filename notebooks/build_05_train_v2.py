@@ -21,7 +21,7 @@ What this notebook does: **trains v2 only**. Validation and test are separate st
 
 - Model: Qwen3.5-0.8B, full fine-tune, same settings as v1.
 - The model learns only the **4 core fields**: `type`, `seller_name`, `date`, `total`.
-- Labels: the cleaned labels (Gemini check of every train receipt, plus code checks).
+- Labels: the cleaned labels (second reading of every train receipt, plus code checks).
 - Training list: `splits/train_core.txt` minus removed receipts = **6,807 receipts**.
 - While training, the loss on 200 val receipts is shown every 100 steps, to see that it is learning.
   This is not the validation step.

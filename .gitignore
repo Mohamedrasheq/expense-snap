@@ -24,3 +24,7 @@ release/
 .env
 *.token
 token
+
+# Local label-review tools (not published)
+review_tools/
+reports/label_check.json

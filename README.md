@@ -16,7 +16,7 @@ receipt photo and writes the 4 fields an expense needs:
 
 Rule for every field: **if it is not printed on the receipt, the answer is empty.** The model never guesses.
 
-Model on Hugging Face: [`rasheq/expense-snap-v2-0.8b`](https://huggingface.co/rasheq/expense-snap-v2-0.8b)
+Model on Hugging Face: [`rasheq/expense-snap`](https://huggingface.co/rasheq/expense-snap)
 
 ## Results
 
@@ -26,34 +26,15 @@ Our own test split of [ReceiptBench](https://github.com/T0rl/ReceiptBench) (Engl
 | Model | Micro F1 | All 4 fields right |
 |---|---|---|
 | **Expense Snap v2** (this model) | **0.937** | **77.4%** |
-| Expense Snap v1 (earlier 19-field model, scored on the same 4 fields) | 0.914 | 69.9% |
-
-### Before vs after training (97 test receipts)
-
-The untrained models were run earlier on the first 100 test receipts (97 are still kept after the
-clean-up). Same receipts, same cleaned labels, same 4-field scorer. The untrained models were asked for
-all ReceiptBench fields and scored on these 4.
-
-| Model | Micro F1 | All 4 fields right |
-|---|---|---|
-| **Expense Snap v2** (trained 0.8B) | **0.928** | **73%** |
-| Expense Snap v1 (trained 0.8B) | 0.896 | 66% |
-| Qwen3.5-4B, untrained | 0.879 | 57% |
-| Qwen3-VL-4B, untrained | 0.816 | 40% |
-| Qwen3.5-2B, untrained | 0.807 | 46% |
-| Qwen3-VL-2B, untrained | 0.794 | 40% |
-| Qwen3.5-0.8B, untrained (the base model) | 0.582 | 2% |
-
-Training takes the 0.8B from 2% to 73% of receipts fully right, above the untrained 4B (5× bigger).
 
 Per field (F1):
 
-| Field | v1 | v2 |
-|---|---|---|
-| type | 0.986 | 0.987 |
-| seller_name | 0.880 | 0.916 |
-| date | 0.857 | 0.914 |
-| total | 0.931 | 0.930 |
+| Field | F1 |
+|---|---|
+| type | 0.987 |
+| seller_name | 0.916 |
+| date | 0.914 |
+| total | 0.930 |
 
 All 4 fields right, per receipt type (v2):
 
@@ -67,6 +48,23 @@ All 4 fields right, per receipt type (v2):
 | hotel | 228 | 63.2% |
 | metro | 26 | 53.8% |
 | train | 77 | 51.9% |
+
+### Before vs after training (97 test receipts)
+
+The untrained models were run earlier on the first 100 test receipts (97 are still kept after the
+clean-up). Same receipts, same cleaned labels, same 4-field scorer. The untrained models were asked for
+all ReceiptBench fields and scored on these 4.
+
+| Model | Micro F1 | All 4 fields right |
+|---|---|---|
+| **Expense Snap v2** (trained 0.8B) | **0.928** | **73%** |
+| Qwen3.5-4B, untrained | 0.879 | 57% |
+| Qwen3-VL-4B, untrained | 0.816 | 40% |
+| Qwen3.5-2B, untrained | 0.807 | 46% |
+| Qwen3-VL-2B, untrained | 0.794 | 40% |
+| Qwen3.5-0.8B, untrained (the base model) | 0.582 | 2% |
+
+Training takes the 0.8B from 2% to 73% of receipts fully right, above the untrained 4B (5× bigger).
 
 **How to read these numbers**
 
@@ -116,7 +114,7 @@ All 4 fields right, per receipt type (v2):
 | `scripts/core.py` | turns a ReceiptBench label into the 4 core fields |
 | `scripts/train.py` | fine-tuning and test answers (runs on Colab, Hugging Face Jobs or any bf16 GPU) |
 | `scripts/score_core.py` | scorer for the 4 fields |
-| `scripts/score.py` | scorer for all 19 ReceiptBench fields (v1) |
+| `scripts/score.py` | scorer for all 19 ReceiptBench fields |
 | `notebooks/05_train_v2.ipynb` | Colab: train v2 |
 | `notebooks/06_test_v2.ipynb` | Colab: answer the test receipts and score them |
 | `notebooks/build_*.py` | build the notebooks |
@@ -139,7 +137,7 @@ uv run scripts/train.py --fields core --data-dir . --run-name my-run --n-test 0
 
 `train.py` reads labels from `data/processed/labels.jsonl` (built by `check_labels.py` from the
 ReceiptBench labels) and downloads the ReceiptBench images from Hugging Face. The cleaned label
-files (fixes and removals) are not published in this repository yet.
+files (fixes and removals) are not published.
 
 ## Not done yet
 

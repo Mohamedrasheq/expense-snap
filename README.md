@@ -25,46 +25,37 @@ Our own test split of [ReceiptBench](https://github.com/T0rl/ReceiptBench) (Engl
 
 | Model | Micro F1 | All 4 fields right |
 |---|---|---|
-| **Expense Snap v2** (this model) | **0.937** | **77.4%** |
+| **Expense Snap v2** (this model, 0.8B) | **0.937** | **77.4%** |
+| Qwen3.5-4B, untrained | 0.833 | 46.9% |
+| Qwen3.5-0.8B, untrained (the base model) | 0.668 | 13.4% |
+
+Training takes the 0.8B from 13% to 77% of receipts fully right, above the untrained 4B (5× bigger).
 
 Per field (F1):
 
-| Field | F1 |
-|---|---|
-| type | 0.987 |
-| seller_name | 0.916 |
-| date | 0.914 |
-| total | 0.930 |
+| Field | v2 | Qwen3.5-4B | Qwen3.5-0.8B |
+|---|---|---|---|
+| type | **0.987** | 0.810 | 0.765 |
+| seller_name | **0.916** | 0.876 | 0.827 |
+| date | **0.914** | 0.776 | 0.300 |
+| total | **0.930** | 0.877 | 0.795 |
 
-All 4 fields right, per receipt type (v2):
+All 4 fields right, per receipt type:
 
-| Type | Receipts | All 4 right |
-|---|---|---|
-| taxi | 209 | 87.1% |
-| plane | 385 | 85.5% |
-| other (shops, restaurants, fuel, …) | 943 | 78.9% |
-| bus | 46 | 69.6% |
-| ship | 27 | 66.7% |
-| hotel | 228 | 63.2% |
-| metro | 26 | 53.8% |
-| train | 77 | 51.9% |
+| Type | Receipts | v2 | Qwen3.5-4B | Qwen3.5-0.8B |
+|---|---|---|---|---|
+| taxi | 209 | **87.1%** | 73.2% | 25.4% |
+| plane | 385 | **85.5%** | 51.4% | 9.9% |
+| other (shops, restaurants, fuel, …) | 943 | **78.9%** | 42.0% | 15.7% |
+| bus | 46 | **69.6%** | 56.5% | 13.0% |
+| ship | 27 | 66.7% | 66.7% | 3.7% |
+| hotel | 228 | **63.2%** | 37.3% | 3.1% |
+| metro | 26 | **53.8%** | 38.5% | 7.7% |
+| train | 77 | **51.9%** | 31.2% | 7.8% |
 
-### Before vs after training (97 test receipts)
-
-The untrained models were run earlier on the first 100 test receipts (97 are still kept after the
-clean-up). Same receipts, same cleaned labels, same 4-field scorer. The untrained models were asked for
-all ReceiptBench fields and scored on these 4.
-
-| Model | Micro F1 | All 4 fields right |
-|---|---|---|
-| **Expense Snap v2** (trained 0.8B) | **0.928** | **73%** |
-| Qwen3.5-4B, untrained | 0.879 | 57% |
-| Qwen3-VL-4B, untrained | 0.816 | 40% |
-| Qwen3.5-2B, untrained | 0.807 | 46% |
-| Qwen3-VL-2B, untrained | 0.794 | 40% |
-| Qwen3.5-0.8B, untrained (the base model) | 0.582 | 2% |
-
-Training takes the 0.8B from 2% to 73% of receipts fully right, above the untrained 4B (5× bigger).
+The untrained models get the same image size, thinking off and greedy answers as v2, plus a longer
+question that spells out our format (the type values, date as `YYYY-MM-DD`, total as a number, empty
+if not printed), since they were never taught it (`train.py --predict --base --prompt detailed`).
 
 **How to read these numbers**
 
@@ -117,6 +108,7 @@ Training takes the 0.8B from 2% to 73% of receipts fully right, above the untrai
 | `scripts/score.py` | scorer for all 19 ReceiptBench fields |
 | `notebooks/05_train_v2.ipynb` | Colab: train v2 |
 | `notebooks/06_test_v2.ipynb` | Colab: answer the test receipts and score them |
+| `notebooks/07_test_base.ipynb` | Colab: run the untrained base models on the test receipts |
 | `notebooks/build_*.py` | build the notebooks |
 | `splits/` | receipt ids of each split |
 | `tests/` | tests for the scorer and the label fixes |

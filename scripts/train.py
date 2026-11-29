@@ -89,10 +89,23 @@ def to_core(label):
             'total': _total(label.get('std_total'))}
 # --- end core fields ---
 
-MODE = {'fields': 'all'}   # set from --fields in main()
+MODE = {'fields': 'all', 'prompt': 'short'}   # set from --fields / --prompt in main()
+
+# For untrained models (--base): they cannot know our answer format, so the rules are spelled out.
+DETAILED_CORE_PROMPT = (
+    'Extract this receipt as JSON with exactly these fields: type, seller_name, date, total.\n'
+    '- type: one of plane, hotel, taxi, train, bus, ship, metro, other '
+    '(other = shops, restaurants, fuel, parking, anything else).\n'
+    '- seller_name: the brand or business name printed at the top of the receipt.\n'
+    '- date: the receipt date as YYYY-MM-DD; if no year is printed, MM-DD.\n'
+    '- total: the final amount paid, digits only with 2 decimals (e.g. 1250.00), no currency.\n'
+    'If a field is not printed on the receipt, use "". Answer with one JSON object only, '
+    'e.g. {"type":"taxi","seller_name":"GM CABS","date":"2025-07-27","total":"30.00"}')
 
 
-def prompt_for(fields):
+def prompt_for(fields, style='short'):
+    if fields == 'core' and style == 'detailed':
+        return DETAILED_CORE_PROMPT
     names = CORE_FIELDS if fields == 'core' else FIELDS
     return 'Extract this receipt as JSON with these fields: ' + ', '.join(names) + '.'
 
@@ -131,10 +144,15 @@ def parse_args():
                    help='no training: load runs/<run name>/final and answer test receipts')
     p.add_argument('--min-label-chars', type=int, default=0,
                    help='--predict: only test receipts whose label is longer than this')
+    p.add_argument('--base', action='store_true',
+                   help='with --predict: answer with the untrained --model instead of runs/<run name>/final')
+    p.add_argument('--prompt', choices=['short', 'detailed'], default='short',
+                   help='detailed: 4-field prompt with the format rules (for untrained models)')
     p.add_argument('--max-new-tokens', type=int, default=None,
                    help='longest answer the model may write (default 2048, or 256 with --fields core)')
     a = p.parse_args()
-    a.run_name = a.run_name or ('pilot' if a.pilot else 'v2' if a.fields == 'core' else 'v1')
+    a.run_name = a.run_name or ('base-' + a.model.split('/')[-1] if a.base else
+                                'pilot' if a.pilot else 'v2' if a.fields == 'core' else 'v1')
     a.max_new_tokens = a.max_new_tokens or (256 if a.fields == 'core' else 2048)
     a.train_list = 'train_core' if a.fields == 'core' else 'train_final'
     return a
@@ -245,7 +263,7 @@ def resize(im, budget):
 # ---------- model inputs ----------
 
 def make_prompt(proc):
-    prompt = prompt_for(MODE['fields'])
+    prompt = prompt_for(MODE['fields'], MODE['prompt'])
     messages = [{'role': 'user', 'content': [{'type': 'image'}, {'type': 'text', 'text': prompt}]}]
     try:   # no "thinking": the answer starts straight away
         return proc.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
@@ -345,6 +363,7 @@ def main():
     os.environ.setdefault('PYTORCH_CUDA_ALLOC_CONF', 'expandable_segments:True')
     args = parse_args()
     MODE['fields'] = args.fields
+    MODE['prompt'] = args.prompt
     work = Path(args.work)
     work.mkdir(parents=True, exist_ok=True)
 
@@ -525,6 +544,9 @@ def answer_and_upload(api, args, model, proc, prompt_text, load_image, ids, pred
                 f.write(json.dumps(rec, ensure_ascii=False) + '\n')
             log(f'test answers {start + len(chunk)}/{len(ids)}')
     log('example answer:', json.loads(pred_file.read_text().splitlines()[0])['output'][:600])
+    if getattr(args, 'base', False):   # untrained model: answers stay local, nothing uploaded
+        log(f'ALL DONE. Answers saved: {pred_file}')
+        return
     api.upload_file(path_or_fileobj=str(pred_file), path_in_repo=f'runs/{args.run_name}/{pred_file.name}',
                     repo_id=args.out_repo, repo_type='model', commit_message=f'{args.run_name}: test answers')
     log(f'ALL DONE. Results: https://huggingface.co/{args.out_repo}/tree/main/runs/{args.run_name}')
@@ -545,15 +567,19 @@ def predict_only(args, work, proc, prompt_text):
     ids.sort(key=lambda i: labels[i]['label_chars'])   # similar lengths in one batch
     log(f'test receipts with label > {args.min_label_chars} chars: {len(ids)}')
 
-    prefix = f'runs/{args.run_name}/final/'
-    local = Path(snapshot_download(args.out_repo, allow_patterns=[prefix + '*'], local_dir=work / 'model'))
-    model = AutoModelForImageTextToText.from_pretrained(local / prefix, dtype=torch.bfloat16).to('cuda')
+    if args.base:   # the untrained model straight from Hugging Face
+        log(f'untrained model: {args.model} | prompt: {args.prompt}')
+        model = AutoModelForImageTextToText.from_pretrained(args.model, dtype=torch.bfloat16).to('cuda')
+    else:
+        prefix = f'runs/{args.run_name}/final/'
+        local = Path(snapshot_download(args.out_repo, allow_patterns=[prefix + '*'], local_dir=work / 'model'))
+        model = AutoModelForImageTextToText.from_pretrained(local / prefix, dtype=torch.bfloat16).to('cuda')
     load_image = lambda rid: resize(Image.open(paths[rid]), args.budget)
     kind = 'test' if args.min_label_chars == 0 else 'long'
     name = f'preds_{kind}_{len(ids)}_max{args.max_new_tokens}.jsonl'
     gpu_gb = torch.cuda.get_device_properties(0).total_memory / 1e9
     answer_and_upload(api, args, model, proc, prompt_text, load_image, ids, work / name,
-                      gen_batch=16 if gpu_gb > 35 else 8,
+                      gen_batch=(16 if gpu_gb > 35 else 8) // (4 if args.base and '4B' in args.model else 1) or 1,
                       also_at=2048 if args.max_new_tokens > 2048 else None)
 
 
